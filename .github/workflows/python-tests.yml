@@ -1,0 +1,37 @@
+name: Python Tests
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  unit-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - name: Install dependencies
+        run: pip install -r requirements.txt || true
+      - name: Run unit tests
+        run: python -m unittest test_calculator_unit.py
+
+  all-tests:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - name: Install dependencies
+        run: pip install -r requirements.txt || true
+      - name: Run unit tests
+        run: python -m unittest test_calculator_unit.py
+      - name: Run integration tests
+        run: python -m unittest test_calculator_integration.py
